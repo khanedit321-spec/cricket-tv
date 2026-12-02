@@ -1,0 +1,29 @@
+CRICKET TV — HOSTING READY PACKAGE
+
+PACKAGE FILES
+- index.html: Cricket TV control room (existing sell-package interface)
+- camera.html: Android phone camera sender page
+- server.js: Node.js HTTP + WebSocket signaling server
+- package.json: Node dependency
+- START_CRICKET_TV.bat: Windows local startup
+- README_URDU.txt: original project notes
+
+DARK HOSTING DEPLOYMENT
+1. Hosting plan mein Node.js application aur WebSocket support hona zaroori hai.
+2. Domain attach karein aur SSL/HTTPS enable karein.
+3. ZIP extract karke tamam files Node app ke same application folder mein upload karein.
+4. Startup file: server.js
+5. Install command: npm install
+6. Start command: npm start
+7. Hosting ka PORT environment variable Node app ko milna chahiye.
+8. Laptop par https://YOUR-DOMAIN/ kholein.
+9. Cricket TV mein Phone Camera Connect > Show Phone Camera App Link / Copy Link dabayein.
+10. Phone par https://YOUR-DOMAIN/camera.html kholein, START LIVE CAMERA dabayein aur camera permission Allow karein.
+11. Laptop aur phone dono internet par hon. Phone page khula rakhein.
+
+IMPORTANT
+- file:///camera.html valid remote phone link nahi hai. Phone link sirf server/domain se open hone par banega.
+- Static-only HTML hosting kaafi nahi; Node.js + WebSocket chahiye.
+- WebRTC mein STUN configured hai. Kuch mobile networks/NATs par TURN server bhi required ho sakta hai.
+- Phone-camera connection ko aapke Dark Hosting account par deploy/test nahi kiya gaya. Actual domain par do physical phones se test karein.
+- YouTube/Facebook/TikTok direct streaming, DSLR/HDMI, RTSP CCTV aur drone adapters included nahi hain (original README ke mutabiq).

@@ -94,13 +94,17 @@ textarea{font:inherit;background:var(--panel);color:var(--ink);border:1px solid 
 
   <section class="stream-hub" id="phoneConnectHub">
     <h2>Phone Camera Connect</h2>
-    <p class="note">Android phone par Camera App page kholein. Phone aur Cricket TV server ko internet/Wi-Fi connection chahiye.</p>
+    <p class="note">Doosre phone par neeche diya QR scan karein ya link Chrome mein kholein. Phone par START LIVE CAMERA dabayein aur Camera permission Allow karein. Laptop aur phone internet se connected hon.</p>
     <div class="row">
-      <button id="showPhoneLink" class="alt">Show Phone Camera App Link</button>
-      <button id="copyPhoneLink" class="alt">Copy Link</button>
+      <button id="showPhoneLink" class="alt">Show Phone QR / Link</button>
+      <button id="copyPhoneLink" class="alt">Copy Phone Link</button>
       <span id="phoneCount" class="stream-state">0 PHONE CAMERAS ONLINE</span>
     </div>
-    <div id="phoneLinkBox" class="status" hidden></div>
+    <div id="phoneLinkBox" class="status" hidden>
+      <div id="phoneQr" style="background:#fff;padding:12px;display:inline-block;border-radius:12px;margin:8px 0"></div>
+      <div id="phoneUrlText" style="overflow-wrap:anywhere"></div>
+      <p class="note">QR code ko doosre phone ke Camera/QR Scanner se scan karein. Laptop ka camera nahi — doosre phone par link kholna hai.</p>
+    </div>
     <div id="phoneList" class="note">Abhi koi phone connect nahi hai.</div>
   </section>
 
@@ -528,13 +532,51 @@ document.getElementById("fullProgram").onclick=()=>{const el=document.querySelec
 setup();fillScoreEditor();
 cut(2);draw();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function(){
  const phoneList=document.getElementById('phoneList'),phoneCount=document.getElementById('phoneCount'),linkBox=document.getElementById('phoneLinkBox');
  const phones=new Map(),peers=new Map(),pendingIce=new Map();let signal=null;
- const phoneUrl=()=>location.origin+'/camera.html';
- document.getElementById('showPhoneLink').onclick=()=>{linkBox.hidden=false;linkBox.textContent='Phone par ye link Chrome mein kholein: '+phoneUrl()};
- document.getElementById('copyPhoneLink').onclick=()=>{const u=phoneUrl();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(()=>msg('Phone Camera App link copy ho gaya.')).catch(()=>{linkBox.hidden=false;linkBox.textContent=u});else{linkBox.hidden=false;linkBox.textContent=u}};
+ const phoneUrl=()=>{
+   if(location.protocol==='file:') return '';
+   return location.origin.replace(/\/$/,'')+'/camera.html';
+ };
+ const showPhoneUrl=()=>{
+   linkBox.hidden=false;
+   const u=phoneUrl();
+   const qr=document.getElementById('phoneQr');
+   const urlText=document.getElementById('phoneUrlText');
+   qr.innerHTML='';
+   if(!u){
+     urlText.textContent='Abhi software file:// se open hai. Pehle HTTPS hosting/server par open karein.';
+     return '';
+   }
+   urlText.textContent='Phone par ye link kholein: '+u;
+   if(window.QRCode){
+     new QRCode(qr,{text:u,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
+   }else{
+     qr.textContent='QR load nahi hua — neeche wala link manually kholein.';
+   }
+   return u;
+ };
+ document.getElementById('showPhoneLink').onclick=showPhoneUrl;
+ document.getElementById('copyPhoneLink').onclick=async()=>{
+   const u=showPhoneUrl();
+   if(!u){msg('Phone link abhi nahi ban sakta: file:// se open hai. Hosting/server URL zaroori hai.');return;}
+   try{
+     if(navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(u);
+     else {
+       const ta=document.createElement('textarea');ta.value=u;ta.style.position='fixed';ta.style.opacity='0';
+       document.body.appendChild(ta);ta.focus();ta.select();
+       const ok=document.execCommand('copy');ta.remove();
+       if(!ok) throw new Error('Copy permission unavailable');
+     }
+     msg('Phone camera link copy ho gaya: '+u);
+   }catch(err){
+     linkBox.textContent='Link ko manually copy karein: '+u;
+     msg('Automatic copy nahi hua. Link screen par diya hai; manually copy karein.');
+   }
+ };
  function render(){phoneCount.textContent=phones.size+' PHONE CAMERAS ONLINE';phoneList.textContent=phones.size?[...phones.keys()].join('  •  '):'Abhi koi phone connect nahi hai.'}
  function send(o){if(signal&&signal.readyState===WebSocket.OPEN)signal.send(JSON.stringify(o))}
  function findSlot(id){let s=slots.find(x=>x.remoteId===id);if(!s)s=slots.find(x=>!x.remoteId);if(!s)return null;s.remoteId=id;s.remote=true;s.el.classList.add('on');s.el.querySelector('.lab').textContent=(s.idx+1)+' · '+id;return s}

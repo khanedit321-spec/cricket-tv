@@ -9,12 +9,12 @@ button{background:#1d65d8;border:0;font-weight:bold;cursor:pointer}.stop{backgro
 video{width:100%;background:#05080e;border-radius:12px;margin-top:16px;max-height:55vh}
 #status{margin-top:14px;padding:12px;border-radius:10px;background:#0e1727;color:#b8d4ff}
 </style></head><body><main><section class="panel"><h1>Cricket TV – Phone Camera</h1>
-<p class="muted">Phone ko camera banayein. Cricket TV control room aur phone dono par same secure website/server khula hona chahiye.</p>
+<p class="muted">Is page ko doosre phone par kholein (laptop par nahi). Laptop ke Cricket TV control room mein QR scan karke yahan aayein, phir START LIVE CAMERA dabayein.</p>
 <label>Camera ka naam</label><input id="camName" maxlength="30" placeholder="Example: Boundary Camera">
 <label>Camera select karein</label><select id="facing"><option value="environment">Back Camera</option><option value="user">Front Camera</option></select>
 <button id="start">START LIVE CAMERA</button><button id="stop" class="stop" disabled>STOP CAMERA</button>
 <video id="preview" autoplay playsinline muted></video><div id="status">Status: Camera band hai</div>
-<p class="muted">Camera permission allow karein. Phone par Chrome use karein. Live camera ke liye HTTPS zaroori hai.</p></section></main>
+<p class="muted">Camera permission allow karein. Doosre phone par Chrome use karein. Live camera ke liye HTTPS zaroori hai. Phone aur laptop dono internet se connected hon.</p></section></main>
 <script>
 const $=id=>document.getElementById(id);let stream=null,ws=null,pc=null,pendingIce=[];
 const saved=localStorage.getItem('ctv-phone-name');$('camName').value=saved||'Phone Camera';

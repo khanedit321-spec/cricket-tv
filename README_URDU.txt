@@ -30,3 +30,12 @@ IMPORTANT
 - DSLR/HDMI, RTSP CCTV and drone adapters are NOT implemented.
 - Do not market these unsupported features as included.
 - Before selling, test on the actual hosting account and at least two physical phones. Do not enter social media passwords or stream keys into this app.
+
+
+PHONE CAMERA QR CONNECT (NEW)
+1. Laptop par hosted Cricket TV website kholein.
+2. Phone Camera Connect section mein Show Phone QR / Link dabayein.
+3. Doosre phone se QR scan karein (ya link Chrome mein kholein).
+4. Phone par START LIVE CAMERA dabayein aur permission Allow karein.
+5. Laptop par phone ka naam ONLINE nazar aana chahiye aur video camera slot mein aani chahiye.
+NOTE: Agar phone ONLINE hota hai magar video nahi aati, to alag networks/mobile data par TURN relay service ki zaroorat ho sakti hai. Sirf file upload kaam karna live connection ka test nahi hai.
