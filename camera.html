@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Cricket TV Phone Camera</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f5f7fb;font:16px Arial;padding:20px}
+main{max-width:560px;margin:auto}.panel{background:#151f31;border:1px solid #2b3b55;border-radius:18px;padding:20px}
+h1{font-size:25px;margin:0 0 8px}.muted{color:#a9b6ca;line-height:1.5}
+input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #42536d;background:#0e1727;color:white;font-size:16px;margin-top:10px}
+button{background:#1d65d8;border:0;font-weight:bold;cursor:pointer}.stop{background:#9b2c36}
+video{width:100%;background:#05080e;border-radius:12px;margin-top:16px;max-height:55vh}
+#status{margin-top:14px;padding:12px;border-radius:10px;background:#0e1727;color:#b8d4ff}
+</style></head><body><main><section class="panel"><h1>Cricket TV – Phone Camera</h1>
+<p class="muted">Phone ko camera banayein. Cricket TV control room aur phone dono par same secure website/server khula hona chahiye.</p>
+<label>Camera ka naam</label><input id="camName" maxlength="30" placeholder="Example: Boundary Camera">
+<label>Camera select karein</label><select id="facing"><option value="environment">Back Camera</option><option value="user">Front Camera</option></select>
+<button id="start">START LIVE CAMERA</button><button id="stop" class="stop" disabled>STOP CAMERA</button>
+<video id="preview" autoplay playsinline muted></video><div id="status">Status: Camera band hai</div>
+<p class="muted">Camera permission allow karein. Phone par Chrome use karein. Live camera ke liye HTTPS zaroori hai.</p></section></main>
+<script>
+const $=id=>document.getElementById(id);let stream=null,ws=null,pc=null,pendingIce=[];
+const saved=localStorage.getItem('ctv-phone-name');$('camName').value=saved||'Phone Camera';
+function status(s){$('status').textContent='Status: '+s}
+function send(o){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o))}
+async function makeOffer(){
+ if(!stream||!ws||ws.readyState!==WebSocket.OPEN)return;
+ if(pc)pc.close();pendingIce=[];
+ pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+ stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.onicecandidate=e=>{if(e.candidate)send({type:'ice',to:'control',candidate:e.candidate})};
+ pc.onconnectionstatechange=()=>status('LIVE connection: '+pc.connectionState);
+ const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+ send({type:'offer',to:'control',description:pc.localDescription});
+ status('Video Cricket TV ko bhej rahe hain...');
+}
+async function start(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera ke liye HTTPS website zaroori hai.');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('facing').value,width:{ideal:1280},height:{ideal:720}},audio:false});
+  $('preview').srcObject=stream;$('start').disabled=true;$('stop').disabled=false;
+  const name=$('camName').value.trim()||'Phone Camera';localStorage.setItem('ctv-phone-name',name);
+  const id=name.replace(/[^a-z0-9_-]/gi,'_').slice(0,24)+'-'+Math.random().toString(36).slice(2,7);
+  const proto=location.protocol==='https:'?'wss://':'ws://';ws=new WebSocket(proto+location.host);
+  ws.onopen=()=>{send({type:'register',role:'phone',id});status('Server connected. Cricket TV control room ka wait hai...')};
+  ws.onmessage=async e=>{
+   const m=JSON.parse(e.data);
+   if(m.type==='request-stream')try{await makeOffer()}catch(err){status('Stream error: '+err.message)}
+   if(m.type==='answer'&&pc){await pc.setRemoteDescription(m.description);for(const c of pendingIce.splice(0)){try{await pc.addIceCandidate(c)}catch(err){}}}
+   if(m.type==='ice'&&m.candidate){if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(m.candidate)}catch(err){}}else pendingIce.push(m.candidate)}
+  };
+  ws.onclose=()=>status('Server disconnect ho gaya.');
+  ws.onerror=()=>status('Server se connection nahi bana.');
+ }catch(e){status('Error: '+e.message);$('start').disabled=false;$('stop').disabled=true}
+}
+function stop(){
+ pendingIce=[];if(pc){pc.close();pc=null}if(ws){ws.close();ws=null}
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ $('preview').srcObject=null;$('start').disabled=false;$('stop').disabled=true;status('Camera band hai');
+}
+$('start').onclick=start;$('stop').onclick=stop;
+</script></body></html>
